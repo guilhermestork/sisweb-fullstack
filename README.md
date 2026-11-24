@@ -82,6 +82,7 @@ Arquivo `backend/.env`, a partir de [`backend/.env.example`](backend/.env.exampl
 | `DATABASE_URL` | String de conexão do PostgreSQL usada pelo Prisma | `postgresql://postgres:postgres@localhost:5432/juridico` |
 | `JWT_SECRET` | Segredo que assina os tokens JWT. Use um valor longo e aleatório | `openssl rand -hex 32` |
 | `JWT_EXPIRES_IN` | Validade do token | `1d` |
+| `FRONTEND_URL` | Origens que o CORS aceita, separadas por vírgula. Vazia, aceita qualquer origem (desenvolvimento) | `https://seu-front.vercel.app` |
 
 O `.env` não é versionado (`.gitignore`).
 
@@ -96,6 +97,7 @@ Rode dentro de `backend/`:
 | `npm run prisma:deploy` | Aplica as migrations pendentes no banco |
 | `npm run prisma:migrate` | Cria e aplica uma migration nova após mudar o `schema.prisma` |
 | `npm run db:reset` | **Apaga todos os dados** e recria as tabelas |
+| `npm run db:seed` | Cadastra dados de demonstração (usuário, clientes e processos). Pode rodar mais de uma vez |
 
 ## Endpoints
 

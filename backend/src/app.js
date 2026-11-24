@@ -6,7 +6,15 @@ const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
-app.use(cors());
+// Em produção, FRONTEND_URL lista as origens que podem chamar a API pelo
+// navegador (separadas por vírgula). Sem ela, qualquer origem é aceita, o que
+// só faz sentido em desenvolvimento.
+const origens = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
+app.use(cors(origens.length > 0 ? { origin: origens } : {}));
 app.use(express.json());
 app.use('/api', routes);
 app.use(notFound);
