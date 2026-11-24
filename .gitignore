@@ -12,4 +12,9 @@ __pycache__/
 # Enunciado do trabalho (material do professor, fica só local)
 *.pdf
 
+# Material interno da dupla (fica só local): roteiros das apresentações
+# e o guia de deploy com os passos nos painéis dos serviços
+docs/*roteiro*
+docs/guia-deploy-interno.md
+
 .DS_Store
