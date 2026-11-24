@@ -2,6 +2,9 @@
 // As datas chegam como texto ISO, porque o JSON não tem tipo de data.
 // Este arquivo não tem nada de servidor: Client Components também importam.
 
+// Formato de erro da API: { erro, detalhes?: [{ campo, mensagem }] }
+export type DetalheErro = { campo: string; mensagem: string };
+
 export const STATUS_PROCESSO = ["ativo", "arquivado", "encerrado"] as const;
 export type StatusProcesso = (typeof STATUS_PROCESSO)[number];
 

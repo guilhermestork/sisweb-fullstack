@@ -4,9 +4,9 @@
 // arquivo, mesmo que indiretamente. Assim, o endereço da API e o token do
 // usuário nunca vão parar no JavaScript enviado ao navegador.
 import "server-only";
-
-// Formato de erro da API: { erro, detalhes?: [{ campo, mensagem }] }
-export type DetalheErro = { campo: string; mensagem: string };
+import { redirect } from "next/navigation";
+import { lerToken } from "@/lib/sessao";
+import type { DetalheErro } from "@/lib/tipos";
 
 // Resposta não-ok da API vira esta exceção. Quem chamou decide o que fazer:
 // uma Server Action mostra os erros de cada campo no formulário; uma página
@@ -71,4 +71,26 @@ export async function chamarApi<T>(
   }
 
   return dados as T;
+}
+
+// Chamada em nome do usuário logado. É aqui, perto dos dados, que a sessão é
+// conferida de verdade (o proxy.ts só faz um filtro rápido pela existência do
+// cookie). Toda página e toda Server Action do painel passa por esta função:
+// - sem cookie: vai para o login;
+// - token recusado pela API (vencido ou JWT_SECRET trocado): também.
+export async function chamarApiLogado<T>(
+  caminho: string,
+  opcoes: Omit<Opcoes, "token"> = {},
+): Promise<T> {
+  const token = await lerToken();
+  if (!token) redirect("/login");
+
+  try {
+    return await chamarApi<T>(caminho, { ...opcoes, token });
+  } catch (erro) {
+    if (erro instanceof ErroApi && erro.status === 401) {
+      redirect("/login?sessao=expirada");
+    }
+    throw erro;
+  }
 }
