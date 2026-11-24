@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca: #1f3a5f;
+  --color-marca-escura: #142740;
+  --color-marca-clara: #e8eef6;
+  --color-destaque: #b8893b;
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), "Segoe UI", ui-sans-serif, system-ui, -apple-system,
+    Arial, sans-serif;
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-marca);
+  outline-offset: 2px;
+}

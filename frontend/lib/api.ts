@@ -1,0 +1,74 @@
+// Único ponto de contato entre o front e a API do grupo (backend/).
+//
+// "server-only" faz o build falhar se algum Client Component importar este
+// arquivo, mesmo que indiretamente. Assim, o endereço da API e o token do
+// usuário nunca vão parar no JavaScript enviado ao navegador.
+import "server-only";
+
+// Formato de erro da API: { erro, detalhes?: [{ campo, mensagem }] }
+export type DetalheErro = { campo: string; mensagem: string };
+
+// Resposta não-ok da API vira esta exceção. Quem chamou decide o que fazer:
+// uma Server Action mostra os erros de cada campo no formulário; uma página
+// deixa o error.tsx da rota cuidar.
+export class ErroApi extends Error {
+  constructor(
+    public readonly status: number,
+    mensagem: string,
+    public readonly detalhes: DetalheErro[] = [],
+  ) {
+    super(mensagem);
+    this.name = "ErroApi";
+  }
+}
+
+// Lida a cada chamada, e não no topo do módulo: se a variável faltar, o erro
+// aparece claro na hora do uso, e não como um fetch para "undefined/...".
+function urlDaApi(): string {
+  const url = process.env.API_URL;
+  if (!url) {
+    throw new Error(
+      "Variável de ambiente API_URL ausente. Defina em .env.local (veja .env.example) e reinicie o Next.",
+    );
+  }
+  return url.replace(/\/+$/, "");
+}
+
+type Opcoes = {
+  metodo?: "GET" | "POST" | "PATCH" | "DELETE";
+  corpo?: unknown;
+  token?: string;
+};
+
+export async function chamarApi<T>(
+  caminho: string,
+  { metodo = "GET", corpo, token }: Opcoes = {},
+): Promise<T> {
+  const cabecalhos: Record<string, string> = {};
+  if (corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
+  if (token) cabecalhos.Authorization = `Bearer ${token}`;
+
+  const resposta = await fetch(`${urlDaApi()}${caminho}`, {
+    method: metodo,
+    headers: cabecalhos,
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    // Dados de cada usuário logado: nunca guardar em cache.
+    cache: "no-store",
+  });
+
+  // 204 (DELETE) não tem corpo.
+  if (resposta.status === 204) return undefined as T;
+
+  // Um erro de proxy (ex.: 502 enquanto o Render acorda) pode vir em HTML.
+  const dados = await resposta.json().catch(() => null);
+
+  if (!resposta.ok) {
+    throw new ErroApi(
+      resposta.status,
+      dados?.erro ?? `A API respondeu ${resposta.status}`,
+      dados?.detalhes ?? [],
+    );
+  }
+
+  return dados as T;
+}
