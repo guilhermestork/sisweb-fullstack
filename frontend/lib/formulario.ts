@@ -11,6 +11,8 @@ export type EstadoFormulario<Campo extends string = string> = {
 
 export const ESTADO_INICIAL: EstadoFormulario = { valores: {}, erros: {}, erroGeral: null };
 
+// Tira os espaços das pontas de todos os campos, MENOS da senha: a API guarda a
+// senha exatamente como foi digitada, então " abc " e "abc" são diferentes.
 export function lerValores<Campo extends string>(
   formData: FormData,
   campos: readonly Campo[],
@@ -18,7 +20,8 @@ export function lerValores<Campo extends string>(
   const valores = {} as Record<Campo, string>;
   for (const campo of campos) {
     const valor = formData.get(campo);
-    valores[campo] = typeof valor === "string" ? valor.trim() : "";
+    const texto = typeof valor === "string" ? valor : "";
+    valores[campo] = campo === "senha" ? texto : texto.trim();
   }
   return valores;
 }

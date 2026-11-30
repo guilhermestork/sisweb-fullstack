@@ -31,7 +31,10 @@ function urlDaApi(): string {
       "Variável de ambiente API_URL ausente. Defina em .env.local (veja .env.example) e reinicie o Next.",
     );
   }
-  return url.replace(/\/+$/, "");
+  // Todas as rotas da API ficam sob /api. Aceita a variável com ou sem esse
+  // final, para um esquecimento no painel da Vercel não quebrar o login.
+  const semBarra = url.replace(/\/+$/, "");
+  return semBarra.endsWith("/api") ? semBarra : `${semBarra}/api`;
 }
 
 type Opcoes = {

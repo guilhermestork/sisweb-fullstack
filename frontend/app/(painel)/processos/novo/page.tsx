@@ -33,7 +33,7 @@ export default async function NovoProcesso({ searchParams }: PageProps<"/process
         ) : (
           <FormularioProcesso
             acao={criarProcesso}
-            clientes={clientes}
+            clientes={clientes.map(({ id, nome }) => ({ id, nome }))} // só o que o formulário usa: CPF, e-mail e telefone não vão ao navegador
             valoresIniciais={{ clienteId: typeof cliente === "string" ? cliente : undefined }}
             textoBotao="Cadastrar processo"
             voltarPara="/processos"

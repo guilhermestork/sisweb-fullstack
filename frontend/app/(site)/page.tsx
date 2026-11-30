@@ -38,7 +38,7 @@ export default function Inicio() {
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-slate-600">
             Cadastre clientes, acompanhe a situação de cada processo judicial e saiba quem é o
-            advogado responsável, com acesso restrito à equipe.
+            advogado responsável. Os dados só aparecem para quem entra com login.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <BotaoLink href="/login" className="px-6 py-3 text-base">

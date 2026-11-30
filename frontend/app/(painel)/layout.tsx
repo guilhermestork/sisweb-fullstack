@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Logo from "@/components/Logo";
 import { buscarUsuarioLogado } from "@/lib/dados";
 import { sair } from "./actions";
@@ -9,13 +10,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Nome do usuário logado. Fica num componente próprio, dentro de <Suspense>,
+// para o layout não esperar a API: o cabeçalho e o loading.tsx da página
+// aparecem na hora, e o nome entra quando o /auth/me responder.
+async function UsuarioLogado() {
+  const usuario = await buscarUsuarioLogado();
+  return <strong className="font-semibold text-slate-800">{usuario.nome}</strong>;
+}
+
 // Layout do painel (área logada). Ele busca o usuário só para mostrar o nome.
 // A proteção NÃO depende deste layout: o guia do Next avisa que layouts não
 // renderizam de novo a cada navegação. Cada página busca os próprios dados
 // por lib/dados.ts, que confere a sessão em toda chamada.
-export default async function PainelLayout({ children }: LayoutProps<"/">) {
-  const usuario = await buscarUsuarioLogado();
-
+export default function PainelLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-slate-200 bg-white">
@@ -29,7 +36,10 @@ export default async function PainelLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="text-slate-600">
-              Olá, <strong className="font-semibold text-slate-800">{usuario.nome}</strong>
+              Olá,{" "}
+              <Suspense fallback={<span className="inline-block h-3 w-24 animate-pulse rounded bg-slate-200" />}>
+                <UsuarioLogado />
+              </Suspense>
             </span>
             <form action={sair}>
               <button

@@ -44,9 +44,22 @@ export async function apagarSessao() {
 }
 
 // Para onde mandar o usuário depois do login. Só aceita caminhos do próprio
-// site ("/processos/3"); "//outro.site" ou "https://..." viram o padrão.
-// Sem isso, um link como /login?de=https://golpe.com seria um open redirect.
+// site ("/processos/3"). Sem isso, um link como /login?de=https://golpe.com
+// seria um open redirect.
+//
+// Em vez de conferir o texto com uma regex, deixamos o próprio parser de URL
+// interpretar o destino, do jeito que o navegador fará: "//golpe.com",
+// "/\golpe.com" e "/<tab>/golpe.com" (o parser descarta tabs) apontam para
+// outra origem e são recusados.
+const ORIGEM_INTERNA = "http://interno.invalid";
+
 export function destinoSeguro(destino: unknown): string {
-  if (typeof destino === "string" && /^\/(?![/\\])/.test(destino)) return destino;
+  if (typeof destino !== "string" || !destino.startsWith("/")) return "/processos";
+  try {
+    const url = new URL(destino, ORIGEM_INTERNA);
+    if (url.origin === ORIGEM_INTERNA) return url.pathname + url.search + url.hash;
+  } catch {
+    // destino malformado: cai no padrão
+  }
   return "/processos";
 }

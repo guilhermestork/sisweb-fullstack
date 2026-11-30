@@ -1,6 +1,7 @@
 // Apoio às Server Actions: transforma um erro da chamada à API no estado que o
 // formulário sabe mostrar.
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { ErroApi } from "@/lib/api";
 import { errosPorCampo, type EstadoFormulario } from "@/lib/formulario";
 
@@ -11,6 +12,12 @@ export function estadoDeErro<Campo extends string>(
   erro: unknown,
   valores: Partial<Record<Campo, string>>,
 ): EstadoFormulario<Campo> {
+  // redirect() e notFound() funcionam lançando uma exceção interna do Next.
+  // Se a sessão expirou, chamarApiLogado lança um redirect para o login, e o
+  // catch da Server Action o captura junto com os erros da API. Aqui ele é
+  // lançado de novo, para o redirect acontecer em vez de virar mensagem.
+  unstable_rethrow(erro);
+
   // 400 com detalhes: erro de validação do Zod na API, campo a campo.
   if (erro instanceof ErroApi && erro.detalhes.length > 0) {
     return { valores, erros: errosPorCampo(erro.detalhes), erroGeral: null };

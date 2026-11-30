@@ -26,7 +26,7 @@ export default async function EditarProcesso({ params }: PageProps<"/processos/[
       <div className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <FormularioProcesso
           acao={atualizarProcesso.bind(null, processo.id)}
-          clientes={clientes}
+          clientes={clientes.map(({ id, nome }) => ({ id, nome }))} // só o que o formulário usa: CPF, e-mail e telefone não vão ao navegador
           valoresIniciais={{
             numero: processo.numero,
             vara: processo.vara,

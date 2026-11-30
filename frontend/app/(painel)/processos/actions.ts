@@ -22,8 +22,10 @@ function montarCorpo(valores: Record<CampoProcesso, string>) {
 }
 
 function tratarErro(erro: unknown, valores: Record<CampoProcesso, string>): Estado {
-  // 409: número de processo já cadastrado. A mensagem vai para o campo.
-  if (erro instanceof ErroApi && erro.status === 409) {
+  // 409 de número repetido: a mensagem vai para o campo. A API também
+  // responde 409 por violação de relação (ex.: o usuário do token foi
+  // excluído); esse continua como erro geral, via estadoDeErro.
+  if (erro instanceof ErroApi && erro.status === 409 && !erro.message.includes("relação")) {
     return { valores, erros: { numero: erro.message }, erroGeral: null };
   }
   return estadoDeErro(erro, valores);
