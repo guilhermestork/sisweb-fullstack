@@ -80,6 +80,7 @@ frontend/
 │   ├── dados.ts         funções de leitura usadas pelas páginas
 │   ├── sessao.ts        cookie httpOnly com o JWT
 │   └── tipos.ts         formato dos dados da API
+├── e2e/                 testes de ponta a ponta (Playwright)
 └── proxy.ts             manda para o login quem tenta abrir o painel sem sessão
 demo/                    cliente Streamlit, coleção de requisições e roteiro em curl
 docs/                    documentação de estudo
@@ -196,6 +197,26 @@ Nenhum `.env` é versionado (`.gitignore`); só os `.env.example`.
 | `npm run build` | Build de produção (também confere os tipos do TypeScript) |
 | `npm start` | Serve o build de produção na porta 3001 |
 | `npm run lint` | ESLint com as regras do Next |
+| `npm run test:e2e` | Testes de ponta a ponta com Playwright (ver abaixo) |
+
+## Testes automatizados
+
+`frontend/e2e/` tem 15 testes de ponta a ponta com [Playwright](https://playwright.dev): eles abrem o Google Chrome e usam o sistema como um usuário, contra o front e a API de verdade, sem nada simulado.
+
+| Arquivo | O que testa |
+|---|---|
+| `autenticacao.spec.ts` | Rota protegida redireciona e volta à página pedida, senha errada, cookie httpOnly invisível ao JavaScript, sair, token recusado (sessão expirada), bloqueio de open redirect, erros de validação e e-mail repetido no cadastro |
+| `processos.spec.ts` | Lista vinda da API, filtro e busca, CRUD completo (criar com erro e acerto, ver, editar, excluir com confirmação), erros do Zod em cada campo, página de não encontrado |
+| `clientes.spec.ts` | Lista e busca por CPF, cadastro com CPF repetido e com sucesso, novo processo a partir do cliente |
+
+Para rodar, com o Postgres, a API (com `npm run db:seed`) e o front no ar:
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
+Os testes usam o Chrome instalado na máquina. Eles criam dados (os processos são excluídos no fim, os clientes ficam), então rode contra o ambiente local, não contra produção.
 
 ## Deploy
 
