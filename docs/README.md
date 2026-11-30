@@ -10,6 +10,10 @@ Leia na ordem. Cada documento é escrito no momento em que a parte correspondent
 | 01 | [Inicialização e banco](01-inicializacao-e-banco.md) | Como a API liga, o caminho de uma requisição, o tratamento de erros, o Express 5 e o Prisma |
 | 02 | [Camadas e CRUD](02-camadas-e-crud.md) | Rotas → controllers → services seguindo um `POST /processos`, validação com Zod e endpoints de Clientes e Processos |
 | 03 | [Autenticação](03-autenticacao.md) | Cadastro e login, hash de senha com bcrypt, JWT e o middleware de rota protegida |
+| 05 | [Front-end: App Router](05-front-end-app-router.md) | Estrutura de pastas, Server × Client Components, `lib/api.ts`, `next/image`, `next/link` e SEO |
+| 06 | [Autenticação no front-end](06-autenticacao-no-front.md) | Cookie httpOnly com o JWT, `proxy.ts`, `chamarApiLogado`, sair e cuidados de segurança |
+| 07 | [Formulários e Server Actions](07-formularios-e-server-actions.md) | `useActionState`, erros da API nos campos, `.bind()` do id, `revalidatePath` e `redirect` |
+| 08 | [Deploy](08-deploy.md) | Neon, Render e Vercel, variáveis de ambiente em produção e limitações do plano gratuito |
 
 ## Como usar estes documentos para estudar
 
