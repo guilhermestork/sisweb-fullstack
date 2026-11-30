@@ -40,6 +40,10 @@ export type ClienteComProcessos = Cliente & {
   processos: { id: number; numero: string; status: StatusProcesso }[];
 };
 
+// Campos do formulário de processo (os mesmos nomes do corpo que a API espera).
+export const CAMPOS_PROCESSO = ["numero", "vara", "comarca", "clienteId", "status"] as const;
+export type CampoProcesso = (typeof CAMPOS_PROCESSO)[number];
+
 export type Processo = {
   id: number;
   numero: string;
