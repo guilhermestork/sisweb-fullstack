@@ -15,7 +15,7 @@ O domínio (usuários, clientes e processos) vem do nosso trabalho anterior de B
 
 | Parte | URL | Hospedagem |
 |---|---|---|
-| Front-end | **PREENCHER_URL_DO_FRONT** | Vercel |
+| Front-end | https://sisweb-fullstack.vercel.app | Vercel |
 | API | https://juridico-api-7cac.onrender.com/api/health | Render (plano gratuito) |
 | Banco | PostgreSQL gerenciado | Neon |
 
