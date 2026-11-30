@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import BotaoLink from "@/components/BotaoLink";
+// Import estático: o Next lê a largura e a altura do arquivo no build (o
+// layout não "pula" enquanto a imagem carrega) e gera o placeholder borrado.
+import previaProcessos from "@/public/previa-processos.png";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -19,7 +23,7 @@ const RECURSOS = [
   {
     titulo: "Responsáveis",
     descricao:
-      "Todo processo tem um advogado responsável: quem o cadastrou. Só a equipe logada tem acesso.",
+      "Todo processo tem um advogado responsável: quem o cadastrou. Só quem entra com login vê os dados.",
   },
 ];
 
@@ -49,6 +53,19 @@ export default function Inicio() {
             </BotaoLink>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Prévia do sistema" className="mx-auto max-w-6xl px-6">
+        {/* O PNG original tem 2400 px de largura (~270 KB). O next/image serve
+            uma versão em WebP/AVIF do tamanho que cada tela precisa (sizes),
+            com lazy loading, porque a imagem fica abaixo da dobra. */}
+        <Image
+          src={previaProcessos}
+          alt="Tela de processos do sistema: lista com número, cliente, vara, responsável e situação, filtros por situação e busca"
+          sizes="(min-width: 1152px) 1104px, calc(100vw - 48px)"
+          placeholder="blur"
+          className="rounded-xl border border-slate-200 shadow-xl shadow-marca/10"
+        />
       </section>
 
       <section aria-labelledby="recursos" className="mx-auto max-w-6xl px-6 py-16">
